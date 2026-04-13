@@ -309,7 +309,6 @@ import pandas as pd
         }
         break
       }
-
       case 'filter_condition': {
         const condition = generateCondition(dfName, config)
         if (condition) {
@@ -325,7 +324,6 @@ import pandas as pd
         }
         break
       }
-
       case 'filter_remove': {
         const condition = generateCondition(dfName, config)
         if (condition) {
@@ -444,7 +442,6 @@ import pandas as pd
         }
         break
       }
-
       case 'rename_columns': {
         const renames = config.renames || []
         const validRenames = renames.filter(r => r.old && r.new && r.old !== r.new)
@@ -515,12 +512,10 @@ import pandas as pd
         }
         break
       }
-
       case 'logic_and':
       case 'logic_or': {
         const isAnd = node.data.type === 'logic_and'
         const opSymbol = isAnd ? ' & ' : ' | '
-
         const upstreamEdges = edges.filter(e => e.target === node.id)
         const conditions = upstreamEdges.map(edge => {
           const src = nodes.find(n => n.id === edge.source)
