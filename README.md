@@ -44,6 +44,7 @@
 
 ### 核心能力
 - **实时代码生成** - 流程图变化时自动生成 Python/pandas 代码
+- **AI 代码优化** - 一键调用 LLM 优化生成的代码（性能、健壮性、可读性）
 - **列名自动推断** - 沿节点链路追踪上游列变换，智能提示可选列
 - **数据流自动同步** - 上游节点配置变更时自动清理下游失效的列引用
 - **环路检测** - 连线时自动检测并阻止循环依赖
@@ -53,24 +54,31 @@
 
 ## 快速开始
 
-### 安装依赖
+### 前端
+
 ```bash
 npm install
+npm run dev          # 开发模式，端口 3000
 ```
 
-### 开发模式（端口 3000）
+### 后端（AI 优化功能）
+
 ```bash
-npm run dev
+cd server
+pip install -r requirements.txt
+
+# 配置环境变量
+cp .env.example .env   # 编辑 .env 填入 LLM_API_KEY
+
+# 启动（端口 8000）
+python main.py
 ```
+
+开发时 Vite 会自动将 `/api` 请求代理到 `localhost:8000`。
 
 ### 构建生产版本
 ```bash
 npm run build
-```
-
-### 预览生产版本
-```bash
-npm run preview
 ```
 
 ## 使用说明
@@ -80,8 +88,9 @@ npm run preview
 3. **配置节点**：点击节点打开配置面板，设置处理参数
 4. **连接节点**：拖拽节点连接点形成处理流程（自动检测环路）
 5. **查看代码**：底部面板实时显示生成的 Python 代码
-6. **下载代码**：点击"下载"按钮保存为 `.py` 文件
-7. **导入/导出**：顶部按钮可导出/导入完整流程图为 JSON 文件
+6. **AI 优化**：点击"AI 优化"按钮，自动优化代码性能与健壮性（需配置后端）
+7. **下载代码**：点击"下载"按钮保存为 `.py` 文件
+8. **导入/导出**：顶部按钮可导出/导入完整流程图为 JSON 文件
 
 ## 部署
 
@@ -89,34 +98,46 @@ npm run preview
 
 ```bash
 docker build -t vistabprocess .
-docker run -d -p 80:80 --name vistabprocess vistabprocess
+docker run -d -p 80:80 \
+  -e LLM_API_KEY=your-key \
+  -e LLM_API_BASE=https://api.openai.com/v1 \
+  -e LLM_MODEL=gpt-4o-mini \
+  --name vistabprocess vistabprocess
 ```
 
-### Nginx 部署
+Docker 内置 Nginx + Uvicorn，`/api` 请求自动转发到后端。
 
-1. 构建项目：`npm run build`
+### Nginx + Uvicorn 部署
+
+1. 构建前端：`npm run build`
 2. 将 `dist` 目录内容复制到 Nginx 根目录
-3. 配置 Nginx（参考 `nginx.conf`）
+3. 启动后端：`cd server && LLM_API_KEY=xxx python main.py`
+4. 配置 Nginx 将 `/api/` 代理到 `127.0.0.1:8000`（参考 `nginx.conf`）
 
-### 静态部署
+### 纯静态部署（无 AI 功能）
 
-将构建后的 `dist` 目录内容上传到任何 Web 服务器即可运行。
+将构建后的 `dist` 目录内容上传到任何 Web 服务器即可运行，AI 优化按钮将优雅降级。
 
 ## 项目结构
 
 ```
 src/
 ├── main.jsx                          # 应用入口
-├── App.jsx                           # 主组件（流程编辑器核心）
+├── App.jsx                           # 主组件（流程编辑器核心 + AI 优化调用）
 ├── index.css                         # 全局样式 + CSS 变量设计系统
 ├── components/
 │   ├── CustomNode.jsx                # ReactFlow 自定义节点（颜色/端口/交互）
 │   ├── ConfigPanel.jsx               # 节点配置面板（21 种节点表单 + 列名推断引擎）
 │   ├── Sidebar.jsx                   # 侧边栏（文件管理 + 节点库）
-│   └── CodePanel.jsx                 # 底部代码预览面板（Monaco Editor）
+│   └── CodePanel.jsx                 # 底部代码预览面板（Monaco Editor + AI 优化按钮）
 └── utils/
     ├── codeGenerator.js              # Python/pandas 代码生成器（拓扑排序 + 管道变量追踪）
     └── icons.jsx                     # Lucide 图标映射
+
+server/
+├── main.py                           # FastAPI 后端（/api/optimize + 频率限制）
+├── requirements.txt                  # Python 依赖
+└── .env.example                      # 环境变量模板
 ```
 
 ## 技术栈
@@ -130,6 +151,9 @@ src/
 | file-saver | 代码/流程图文件下载 |
 | lucide-react | 统一图标体系 |
 | Vite | 构建工具 |
+| FastAPI | 后端 API（AI 优化） |
+| OpenAI SDK | LLM 调用 |
+| Uvicorn | ASGI 服务器 |
 
 ## 许可证
 

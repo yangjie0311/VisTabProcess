@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import Loader from '@monaco-editor/loader'
-import { Code2, Copy, Download, ChevronDown, ChevronUp } from '../utils/icons'
+import { Code2, Copy, Download, ChevronDown, ChevronUp, Sparkles, Loader2 } from '../utils/icons'
 
-export default function CodePanel({ code, collapsed, onToggle, onCopy, onDownload }) {
+export default function CodePanel({ code, collapsed, onToggle, onCopy, onDownload, onOptimize, optimizing }) {
   const [EditorComponent, setEditorComponent] = useState(null)
 
   useEffect(() => {
@@ -44,6 +44,12 @@ export default function CodePanel({ code, collapsed, onToggle, onCopy, onDownloa
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Copy size={12} strokeWidth={1.8} />
                 复制
+              </button>
+              <button className="btn btn-sm btn-secondary" onClick={onOptimize} disabled={!code || optimizing}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--accent)' }}
+                title="使用 AI 优化代码">
+                {optimizing ? <Loader2 size={12} strokeWidth={1.8} className="spin" /> : <Sparkles size={12} strokeWidth={1.8} />}
+                {optimizing ? '优化中...' : 'AI 优化'}
               </button>
               <button className="btn btn-sm btn-primary" onClick={onDownload} disabled={!code}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>

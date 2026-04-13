@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronUp, X, Code2, Settings,
   PanelBottomOpen, PanelBottomClose, RotateCcw, Play,
   Replace, Type, SkipForward, UnfoldVertical,
+  Sparkles, Loader2,
   Download as DownloadIcon, Upload as UploadIcon
 } from 'lucide-react'
 
@@ -40,5 +41,5 @@ export {
   ChevronDown, ChevronUp, X, Code2, FileSpreadsheet,
   FolderOpen, Download, Settings, PanelBottomOpen,
   PanelBottomClose, RotateCcw, Play, Copy,
-  DownloadIcon, UploadIcon
+  DownloadIcon, UploadIcon, Sparkles, Loader2
 }

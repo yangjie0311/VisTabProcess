@@ -48,6 +48,7 @@ function Flow() {
   const [code, setCode] = useState('')
   const [codePanelCollapsed, setCodePanelCollapsed] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [optimizing, setOptimizing] = useState(false)
   const reactFlowWrapper = useRef(null)
   const [reactFlowInstance, setReactFlowInstance] = useState(null)
   // 用于防止数据流同步的无限循环
@@ -508,6 +509,35 @@ function Flow() {
     saveAs(blob, 'process_data.py')
   }
 
+  // AI 优化代码
+  const handleOptimizeCode = async () => {
+    if (!code.trim() || optimizing) return
+    setOptimizing(true)
+    try {
+      const response = await fetch('/api/optimize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}))
+        throw new Error(err.detail || `请求失败 (${response.status})`)
+      }
+      const data = await response.json()
+      if (data.optimized_code) {
+        setCode(data.optimized_code)
+        if (data.explanation) {
+          alert('优化完成：\n\n' + data.explanation)
+        }
+      }
+    } catch (err) {
+      console.error('AI 优化失败:', err)
+      alert('AI 优化失败：' + err.message)
+    } finally {
+      setOptimizing(false)
+    }
+  }
+
   // 导出流程图为 JSON 文件
   const exportFlow = () => {
     const flowData = {
@@ -672,6 +702,8 @@ function Flow() {
         onToggle={() => setCodePanelCollapsed(!codePanelCollapsed)}
         onCopy={() => navigator.clipboard.writeText(code)}
         onDownload={downloadCode}
+        onOptimize={handleOptimizeCode}
+        optimizing={optimizing}
       />
 
       {showConfig && selectedNode && (
