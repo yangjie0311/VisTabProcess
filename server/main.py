@@ -24,8 +24,8 @@ logger = logging.getLogger("vistabprocess-api")
 
 # ─── 环境变量 ───────────────────────────────────────────────
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
-LLM_API_BASE = os.environ.get("LLM_API_BASE", "https://api.openai.com/v1")
-LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-4o-mini")
+LLM_API_BASE = os.environ.get("LLM_API_BASE", "https://api.siliconflow.cn/v1")
+LLM_MODEL = os.environ.get("LLM_MODEL", "Qwen/Qwen2.5-Coder-32B-Instruct")
 
 # ─── FastAPI 实例 ───────────────────────────────────────────
 app = FastAPI(title="VisTabProcess API", version="1.0.0")
